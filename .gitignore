@@ -1,8 +1,7 @@
-# Build folders
-bin/
-obj/
+# Local secrets (copy .env.example to .env)
+.env
 
-# Local databases
+# Local databases / volumes
 *.db
 *.db-shm
 *.db-wal
@@ -11,6 +10,7 @@ obj/
 # IDE files
 .vscode/
 .vs/
+.idea/
 *.user
 *.suo
 

@@ -1,6 +1,0 @@
-<Solution>
-  <Folder Name="/src/">
-    <Project Path="src/CafeMarahuyo.Api/CafeMarahuyo.Api.csproj" />
-    <Project Path="src/CafeMarahuyo.Shared/CafeMarahuyo.Shared.csproj" />
-  </Folder>
-</Solution>

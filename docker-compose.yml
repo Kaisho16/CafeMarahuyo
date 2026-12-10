@@ -1,0 +1,80 @@
+# Cafe Marahuyo Inventory — local stack for Docker Desktop (macOS, Windows, Linux)
+#
+#   cp .env.example .env      # then edit the passwords
+#   docker compose up -d --build
+#   open http://localhost:8080
+#
+# Services
+#   db       SQL Server 2022 (Developer edition). Apple Silicon runs it through
+#            Rosetta: Docker Desktop > Settings > General > "Use Rosetta for
+#            x86_64/amd64 emulation on Apple Silicon" must be on.
+#   db-init  one-shot job that applies database/*.sql (schema, stored procedures,
+#            app login, default users, demo data). Safe to re-run.
+#   app      PHP 8.4 + Apache serving app/public on http://localhost:8080
+name: cafe-marahuyo-inventory
+
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    platform: linux/amd64
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env}
+      MSSQL_MEMORY_LIMIT_MB: ${MSSQL_MEMORY_LIMIT_MB:-2048}
+    ports:
+      - "127.0.0.1:${DB_PORT:-1433}:1433"
+    volumes:
+      - mssql-data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q 'SELECT 1' -b -o /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    restart: unless-stopped
+
+  db-init:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    platform: linux/amd64
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD}
+      DB_HOST: db
+      DB_NAME: ${DB_NAME:-CafeMarahuyoInventory}
+      APP_DB_USER: ${APP_DB_USER:-cafe_app}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in .env}
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
+    volumes:
+      - ./database:/database:ro
+      - ./docker/mssql/init-db.sh:/init-db.sh:ro
+    entrypoint: ["/bin/bash", "/init-db.sh"]
+    restart: "no"
+
+  app:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+    environment:
+      DB_HOST: db
+      DB_PORT: 1433
+      DB_NAME: ${DB_NAME:-CafeMarahuyoInventory}
+      DB_USER: ${APP_DB_USER:-cafe_app}
+      DB_PASSWORD: ${APP_DB_PASSWORD}
+      APP_DEBUG: ${APP_DEBUG:-false}
+      APP_DEMO_HINTS: ${APP_DEMO_HINTS:-false}
+      SESSION_IDLE_MINUTES: ${SESSION_IDLE_MINUTES:-120}
+    ports:
+      - "${APP_PORT:-8080}:80"
+    volumes:
+      # Live-edit PHP/CSS/JS without rebuilding the image.
+      - ./app:/var/www/app
+    restart: unless-stopped
+
+volumes:
+  mssql-data:

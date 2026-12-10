@@ -1,0 +1,6 @@
+.git
+.env
+.kiro
+docs
+database
+**/.DS_Store

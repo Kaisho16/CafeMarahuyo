@@ -1,0 +1,166 @@
+# Cafe Marahuyo — Inventory Management System
+
+A web-based inventory system for Cafe Marahuyo. It tracks ingredients and supplies, records every delivery and usage, warns before stock runs out or expires, and shows the stock room on one dashboard.
+
+Built with **PHP 8.4, HTML, CSS and JavaScript** on **Microsoft SQL Server 2022**. All database reads and writes go through **stored procedures**. The whole system runs on your own computer with **Docker Desktop for Mac**.
+
+> **Branch note.** The `inventory-system` branch contains only the inventory system. The original .NET API and the POS terminal are still on `main` and are not used here.
+
+![Dashboard](docs/screenshots/02-dashboard.png)
+
+## Features
+
+| Area | What you can do |
+|---|---|
+| Dashboard | Inventory value, 7-day usage, deliveries and waste with change vs the previous week; stock-flow chart with period comparison; stock health; reorder and expiry alerts with one-click **Restock** / **Write off**; value by category; most used items; recent activity |
+| Inventory | Status tabs (all, in stock, low, out, expiring, archived) with counts; search by name or SKU; filter by category and supplier; sort by any column; stock in / stock out from each row; archive and restore |
+| Item page | Stock on hand, value, average daily use, days of stock left, suggested order quantity, 30-day in/out chart, batches with expiry dates, full history |
+| Stock in | Records a delivery as a new batch with its own cost, supplier, reference number and expiration date; shows the stock before and after saving |
+| Stock out | Reasons: used, sold, spoiled, expired, damaged, returned to supplier, count correction. Stock is taken from the batch that expires first (FEFO) |
+| Stock movements | Complete audit log with date presets, type, reason, category and text filters; totals for the filtered range; CSV export |
+| Suppliers, categories | Contact details, last delivery, purchases in the last 30 days, item counts, share of inventory value |
+| User accounts | Three roles (administrator, inventory manager, staff), enable/disable accounts, reset passwords |
+
+Works on desktop, tablet and phone. Tables turn into cards on narrow screens.
+
+## Requirements
+
+- A Mac with Apple silicon (M1–M4) or Intel, 8 GB RAM or more
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) 4.x
+- **Apple silicon only:** SQL Server is published for Intel/AMD processors, so Docker runs it through Rosetta. In Docker Desktop open **Settings → General** and turn on **Use Rosetta for x86_64/amd64 emulation on Apple Silicon**.
+- In **Settings → Resources**, give Docker at least **4 GB** of memory (SQL Server needs about 2 GB).
+
+## Quick start
+
+```bash
+git clone https://github.com/Makie-lab/CafeMarahuyo.git
+cd CafeMarahuyo
+git checkout inventory-system
+
+cp .env.example .env        # then open .env and change both passwords
+docker compose up -d --build
+```
+
+The first start downloads the images and builds the PHP container, which takes a few minutes. Then open **http://localhost:8080**.
+
+Default accounts (change these passwords after the first sign-in, from the avatar menu → **Change password**):
+
+| Username | Password | Role |
+|---|---|---|
+| `admin` | `Admin@2026` | Administrator |
+| `manager` | `Manager@2026` | Inventory manager |
+| `staff` | `Staff@2026` | Staff |
+
+Demo data (23 café items, 5 suppliers and 70 days of stock movements) loads on the first start so the charts are not empty. Set `SEED_DEMO_DATA=false` in `.env` before the first start to begin with an empty inventory.
+
+Other devices on the same Wi-Fi (for example a tablet in the stock room) can open `http://<your-mac's-IP>:8080`.
+
+## Everyday commands
+
+| Task | Command |
+|---|---|
+| Start | `docker compose up -d` |
+| Stop (keeps all data) | `docker compose stop` |
+| See logs | `docker compose logs -f app` or `docker compose logs db-init` |
+| Status | `docker compose ps` |
+| Reset a forgotten password | `docker compose exec app php bin/reset-password.php admin` |
+| Back up the database | see below |
+| Delete everything and start over | `docker compose down -v` — **this permanently deletes the database** |
+
+Back up the database to `backup.bak` in the project folder:
+
+```bash
+docker compose exec db bash -c "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"\$MSSQL_SA_PASSWORD\" -Q \"BACKUP DATABASE CafeMarahuyoInventory TO DISK = '/var/opt/mssql/backup.bak' WITH INIT\""
+docker compose cp db:/var/opt/mssql/backup.bak ./backup.bak
+```
+
+To look at the tables directly, connect a SQL client such as VS Code with the MSSQL extension or DBeaver to `localhost,1433` with user `sa` and the password from `.env`.
+
+## How it is built
+
+```
+app/
+  public/            web root served by Apache (pages, api/, assets/)
+    api/             JSON endpoints called by the page scripts
+    assets/          app.css, page scripts, Chart.js, Inter font, icon sprite
+  src/               PHP classes: Database, Auth, Csrf, Validator, Api, View …
+  templates/         page layout, pages and dialogs
+  bin/               command-line tools (password reset)
+database/
+  01_schema.sql      tables, constraints, indexes
+  02_procedures.sql  view, function and all stored procedures
+  03_security.sql    application login with EXECUTE permission only
+  04_seed_users.sql  default accounts
+  05_seed_demo.sql   demo data, created by calling the stored procedures
+docker/              PHP image, Apache and PHP settings, database setup script
+docs/                system design (diagrams, requirements) and screenshots
+```
+
+Request flow: the browser loads a PHP page (server-side session and role check), then the page's JavaScript calls `app/public/api/*.php`. Each endpoint validates the input, checks the role and CSRF token, and runs one stored procedure through `App\Database::call()`.
+
+### Database
+
+| Table | Holds |
+|---|---|
+| `Users` | accounts, role, bcrypt password hash, lockout state |
+| `Categories` | item groups and their chart colour |
+| `Suppliers` | supplier contact details, active flag |
+| `Items` | SKU, name, unit, latest unit cost, reorder level, quantity on hand |
+| `StockBatches` | one row per delivery: quantity received and remaining, unit cost, expiration date |
+| `StockMovements` | audit log of every stock in and stock out, with quantity before and after |
+| `StockMovementBatches` | which batches each stock out consumed |
+
+Stored procedures (all in `database/02_procedures.sql`):
+
+| Group | Procedures |
+|---|---|
+| Sign-in and users | `usp_User_GetForLogin`, `usp_User_RecordLogin`, `usp_User_GetById`, `usp_User_GetPasswordHash`, `usp_User_List`, `usp_User_Create`, `usp_User_Update`, `usp_User_SetPassword` |
+| Items | `usp_Item_List`, `usp_Item_Options`, `usp_Item_Get`, `usp_Item_Create`, `usp_Item_Update`, `usp_Item_SetArchived` |
+| Stock | `usp_Stock_In`, `usp_Stock_Out`, `usp_Movement_List` |
+| Categories and suppliers | `usp_Lookup_Options`, `usp_Category_List`, `usp_Category_Save`, `usp_Category_Delete`, `usp_Supplier_List`, `usp_Supplier_Save`, `usp_Supplier_Delete` |
+| Dashboard and reports | `usp_Dashboard_Summary`, `usp_Dashboard_Trend`, `usp_Dashboard_Breakdown`, `usp_Dashboard_Attention`, `usp_Report_Inventory`, `usp_Report_Movements` |
+
+Business rules enforced in the database:
+
+- Quantity changes only through `usp_Stock_In` and `usp_Stock_Out`, inside a transaction with row locks, so two people recording at the same time cannot oversell stock.
+- `Items.QuantityOnHand` always equals the remaining quantity of its batches.
+- Stock out takes from the batch that expires first, and records which batches were used.
+- Items are archived instead of deleted; an item must be at zero stock before it can be archived. Categories and suppliers in use cannot be deleted.
+- At least one active administrator must remain, and users cannot change their own role.
+
+The setup scripts are safe to run again. `docker compose up` re-applies them on every start, which also updates stored procedures after you edit `02_procedures.sql`.
+
+### Roles
+
+| Permission | Staff | Inventory manager | Administrator |
+|---|:-:|:-:|:-:|
+| View dashboard, inventory, movements, suppliers, categories | ✓ | ✓ | ✓ |
+| Record stock in / stock out, export CSV | ✓ | ✓ | ✓ |
+| Add, edit and archive items; manage categories and suppliers | | ✓ | ✓ |
+| Manage user accounts | | | ✓ |
+
+Permissions are checked on the server for every page and API call; hiding buttons in the browser is only for convenience.
+
+### Security measures
+
+- The PHP app signs in to SQL Server as `cafe_app`, which may only execute stored procedures. It cannot read or change tables directly.
+- Passwords are stored as bcrypt hashes. Five wrong passwords lock the account for 15 minutes.
+- Sessions use HttpOnly, SameSite cookies, a new session ID at sign-in, and expire after 120 idle minutes.
+- Every change request needs a CSRF token. Pages send a Content-Security-Policy and other protective headers.
+- All output is escaped; CSV exports neutralise spreadsheet formulas.
+- Secrets live in `.env`, which is not committed. SQL Server's port is only reachable from the Mac itself.
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `db` keeps restarting on an Apple silicon Mac | Turn on Rosetta (see Requirements), give Docker 4 GB+ memory, then `docker compose up -d`. Keep the `2022-latest` image: some SQL Server 2025 builds have crashed under Rosetta on recent macOS versions. |
+| `db` stops right after starting | `MSSQL_SA_PASSWORD` is too weak. Use 8+ characters with upper and lower case, a number and a symbol. Check `docker compose logs db`. |
+| The page says the database is not reachable | Wait until `docker compose ps` shows `db` as healthy and `db-init` as exited (0), then reload. `docker compose logs db-init` shows setup errors. |
+| Port 8080 or 1433 is already in use | Change `APP_PORT` or `DB_PORT` in `.env` and run `docker compose up -d`. |
+| Changed `APP_DB_PASSWORD` in `.env` | Run `docker compose up -d`; the setup job updates the login password. |
+
+## Credits
+
+- UI direction inspired by [ERP – Inventory Management SaaS for ecommerce business](https://www.behance.net/gallery/227592989/ERP-Inventory-Management-SaaS-for-ecommerce-business) (Taras Voloshyn and Che IT Group, Behance). No images or assets from that project are included.
+- Bundled libraries: [Chart.js](https://www.chartjs.org/) (MIT), [Inter](https://rsms.me/inter/) font (SIL OFL 1.1), [Lucide](https://lucide.dev/) icons (ISC). See `app/public/assets/vendor/THIRD-PARTY-LICENSES.md`.
