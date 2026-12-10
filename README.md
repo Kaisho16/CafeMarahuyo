@@ -74,7 +74,7 @@ docker compose exec db bash -c "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U
 docker compose cp db:/var/opt/mssql/backup.bak ./backup.bak
 ```
 
-To look at the tables directly, connect a SQL client such as VS Code with the MSSQL extension or DBeaver to `localhost,1433` with user `sa` and the password from `.env`.
+To look at the tables directly, connect a SQL client such as VS Code with the MSSQL extension or DBeaver to `localhost,14333` with user `sa` and the password from `.env`. (Port 14333 is used instead of the usual 1433 so it doesn't clash with another SQL Server on your Mac; change it with `DB_HOST_PORT` in `.env`.)
 
 ## How it is built
 
@@ -167,7 +167,7 @@ Permissions are checked on the server for every page and API call; hiding button
 | `db` keeps restarting on an Apple silicon Mac | Turn on Rosetta (see Requirements), give Docker 4 GB+ memory, then `docker compose up -d`. Keep the `2022-latest` image: some SQL Server 2025 builds have crashed under Rosetta on recent macOS versions. |
 | `db` stops right after starting | `MSSQL_SA_PASSWORD` is too weak. Use 8+ characters with upper and lower case, a number and a symbol. Check `docker compose logs db`. |
 | The page says the database is not reachable | Wait until `docker compose ps` shows `db` as healthy and `db-init` as exited (0), then reload. `docker compose logs db-init` shows setup errors. |
-| Port 8080 or 1433 is already in use | Change `APP_PORT` or `DB_PORT` in `.env` and run `docker compose up -d`. |
+| `Bind for 127.0.0.1:14333 failed: port is already allocated` (or the same for 8080) | Another program, often another SQL Server container, already uses that port. Set `DB_HOST_PORT` (or `APP_PORT`) in `.env` to a free port and run `docker compose up -d`. To see what holds a port: `lsof -i :14333`. |
 | Changed `APP_DB_PASSWORD` in `.env` | Run `docker compose up -d`; the setup job updates the login password. |
 
 ## Credits

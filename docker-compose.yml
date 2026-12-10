@@ -23,7 +23,10 @@ services:
       MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env}
       MSSQL_MEMORY_LIMIT_MB: ${MSSQL_MEMORY_LIMIT_MB:-2048}
     ports:
-      - "127.0.0.1:${DB_PORT:-1433}:1433"
+      # Host port for SQL clients on your Mac (VS Code MSSQL, DBeaver). 14333 rather
+      # than 1433 so it does not clash with another SQL Server you may already run.
+      # The app reaches the database on the internal Docker network, port 1433.
+      - "127.0.0.1:${DB_HOST_PORT:-14333}:1433"
     volumes:
       - mssql-data:/var/opt/mssql
     healthcheck:
