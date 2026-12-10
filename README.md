@@ -93,8 +93,18 @@ database/
   04_seed_users.sql  default accounts
   05_seed_demo.sql   demo data, created by calling the stored procedures
 docker/              PHP image, Apache and PHP settings, database setup script
-docs/                system design (diagrams, requirements) and screenshots
+docs/                full project documentation, diagrams and screenshots
 ```
+
+## Project documentation
+
+The complete write-up for the final submission is in `docs/`:
+
+- **`Cafe-Marahuyo-Inventory-System-Documentation.docx`** — the full document covering all 13 required sections (project title, background, problem statement, objectives, scope, stakeholders, system requirements, data flow diagrams, use case diagram, ERD with data dictionary, UI design, conclusion, references) plus appendices on how to run the system and the stored procedures. Open it in Microsoft Word or Google Docs and fill in the parts highlighted in yellow (group members, course, instructor, school and date).
+- **`Cafe-Marahuyo-Inventory-System-Documentation.pdf`** — the same document as a PDF for quick viewing.
+- `system-design.md` — the technical sections (7–11) in Markdown, with the diagrams drawn by GitHub.
+- `diagrams/` — the context diagram, Level 0 DFD, use case diagram and ERD as PNGs.
+- `screenshots/` — screenshots of every page of the running system.
 
 Request flow: the browser loads a PHP page (server-side session and role check), then the page's JavaScript calls `app/public/api/*.php`. Each endpoint validates the input, checks the role and CSRF token, and runs one stored procedure through `App\Database::call()`.
 
