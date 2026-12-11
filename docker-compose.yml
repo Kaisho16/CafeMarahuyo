@@ -4,6 +4,8 @@
 #   docker compose up -d --build
 #   open http://localhost:8080
 #
+# On Windows, double-click start-windows.bat instead (it does the same steps).
+#
 # Services
 #   db       SQL Server 2022 (Developer edition). Apple Silicon runs it through
 #            Rosetta: Docker Desktop > Settings > General > "Use Rosetta for
@@ -53,7 +55,9 @@ services:
     volumes:
       - ./database:/database:ro
       - ./docker/mssql/init-db.sh:/init-db.sh:ro
-    entrypoint: ["/bin/bash", "/init-db.sh"]
+    # Strip Windows line endings first, in case an editor on Windows saved the
+    # script with CRLF (bash would otherwise fail with "$'\r': command not found").
+    entrypoint: ["/bin/bash", "-c", "tr -d '\\r' < /init-db.sh > /tmp/init-db.sh && exec bash /tmp/init-db.sh"]
     restart: "no"
 
   app:
@@ -70,7 +74,6 @@ services:
       DB_USER: ${APP_DB_USER:-cafe_app}
       DB_PASSWORD: ${APP_DB_PASSWORD}
       APP_DEBUG: ${APP_DEBUG:-false}
-      APP_DEMO_HINTS: ${APP_DEMO_HINTS:-false}
       SESSION_IDLE_MINUTES: ${SESSION_IDLE_MINUTES:-120}
     ports:
       - "${APP_PORT:-8080}:80"

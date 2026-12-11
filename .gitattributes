@@ -8,6 +8,11 @@
 *.conf text eol=lf
 *.ini text eol=lf
 Dockerfile text eol=lf
+.env.example text eol=lf
+
+# Windows batch files need CRLF line endings. They are stored with CRLF and
+# never converted, so a clone on any system and the GitHub ZIP both keep CRLF.
+*.bat -text
 
 *.png binary
 *.woff2 binary

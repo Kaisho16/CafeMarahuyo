@@ -2,7 +2,7 @@
 
 A web-based inventory system for Cafe Marahuyo. It tracks ingredients and supplies, records every delivery and usage, warns before stock runs out or expires, and shows the stock room on one dashboard.
 
-Built with **PHP 8.4, HTML, CSS and JavaScript** on **Microsoft SQL Server 2022**. All database reads and writes go through **stored procedures**. The whole system runs on your own computer with **Docker Desktop for Mac**.
+Built with **PHP 8.4, HTML, CSS and JavaScript** on **Microsoft SQL Server 2022**. All database reads and writes go through **stored procedures**. The whole system runs on your own computer with **Docker Desktop** on a Mac or a Windows PC.
 
 > **Branch note.** The `inventory-system` branch contains only the inventory system. The original .NET API and the POS terminal are still on `main` and are not used here.
 
@@ -23,14 +23,16 @@ Built with **PHP 8.4, HTML, CSS and JavaScript** on **Microsoft SQL Server 2022*
 
 Works on desktop, tablet and phone. Tables turn into cards on narrow screens.
 
-## Requirements
+## Requirements (Mac)
+
+On Windows, see [Run on Windows](#run-on-windows) instead.
 
 - A Mac with Apple silicon (M1–M4) or Intel, 8 GB RAM or more
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/) 4.x
 - **Apple silicon only:** SQL Server is published for Intel/AMD processors, so Docker runs it through Rosetta. In Docker Desktop open **Settings → General** and turn on **Use Rosetta for x86_64/amd64 emulation on Apple Silicon**.
 - In **Settings → Resources**, give Docker at least **4 GB** of memory (SQL Server needs about 2 GB).
 
-## Quick start
+## Quick start (Mac)
 
 ```bash
 git clone https://github.com/Makie-lab/CafeMarahuyo.git
@@ -53,7 +55,23 @@ Default accounts (change these passwords after the first sign-in, from the avata
 
 Demo data (23 café items, 5 suppliers and 70 days of stock movements) loads on the first start so the charts are not empty. Set `SEED_DEMO_DATA=false` in `.env` before the first start to begin with an empty inventory.
 
-Other devices on the same Wi-Fi (for example a tablet in the stock room) can open `http://<your-mac's-IP>:8080`.
+Other devices on the same Wi-Fi (for example a tablet in the stock room) can open `http://<your-computer's-IP>:8080`.
+
+## Run on Windows
+
+The project includes two double-click files for Windows: **`start-windows.bat`** and **`stop-windows.bat`**.
+
+**Requirements:** Windows 10 or 11 (64-bit, Intel or AMD processor), 8 GB RAM or more, and [Docker Desktop](https://www.docker.com/products/docker-desktop/). Keep **Use WSL 2** selected when you install it, restart Windows if the installer asks, then open Docker Desktop once and accept the terms.
+
+1. Download the project ZIP: https://github.com/Makie-lab/CafeMarahuyo/archive/refs/heads/inventory-system.zip
+2. Right-click the ZIP → **Extract All**, and extract it to a normal folder such as `C:\CafeMarahuyo`. Avoid OneDrive folders (Desktop and Documents are often synced to OneDrive), because Docker can't always read files there.
+3. Open the extracted folder and double-click **`start-windows.bat`**. If Windows warns about the file, choose **More info → Run anyway** (or **Run**).
+4. A black window opens. It starts Docker Desktop if needed, creates the settings file `.env`, and starts the system. The first start takes 5 to 15 minutes. Then your browser opens **http://localhost:8080** by itself.
+5. Sign in with `admin` / `Admin@2026` and change the password from the avatar menu.
+
+To stop the system, double-click **`stop-windows.bat`**. Your data is kept. Next time, double-click `start-windows.bat` again; later starts take less than a minute.
+
+If you prefer a terminal, the same commands as on the Mac work in PowerShell: `copy .env.example .env`, then `docker compose up -d --build`.
 
 ## Everyday commands
 
@@ -167,10 +185,12 @@ Permissions are checked on the server for every page and API call; hiding button
 | `db` keeps restarting on an Apple silicon Mac | Turn on Rosetta (see Requirements), give Docker 4 GB+ memory, then `docker compose up -d`. Keep the `2022-latest` image: some SQL Server 2025 builds have crashed under Rosetta on recent macOS versions. |
 | `db` stops right after starting | `MSSQL_SA_PASSWORD` is too weak. Use 8+ characters with upper and lower case, a number and a symbol. Check `docker compose logs db`. |
 | The page says the database is not reachable | Wait until `docker compose ps` shows `db` as healthy and `db-init` as exited (0), then reload. `docker compose logs db-init` shows setup errors. |
-| `Bind for 127.0.0.1:14333 failed: port is already allocated` (or the same for 8080) | Another program, often another SQL Server container, already uses that port. Set `DB_HOST_PORT` (or `APP_PORT`) in `.env` to a free port and run `docker compose up -d`. To see what holds a port: `lsof -i :14333`. |
+| `Bind for 127.0.0.1:14333 failed: port is already allocated` (or the same for 8080) | Another program, often another SQL Server container, already uses that port. Set `DB_HOST_PORT` (or `APP_PORT`) in `.env` to a free port and run `docker compose up -d` (on Windows, run `start-windows.bat` again). To see what holds a port: `lsof -i :14333` on a Mac, `netstat -ano | findstr :14333` on Windows. |
+| Windows: `start-windows.bat` says Docker Desktop did not start | Open Docker Desktop from the Start menu and wait until it shows **Engine running**. If it asks to install or update WSL, do that and restart Windows. |
 | Changed `APP_DB_PASSWORD` in `.env` | Run `docker compose up -d`; the setup job updates the login password. |
 
 ## Credits
 
 - UI direction inspired by [ERP – Inventory Management SaaS for ecommerce business](https://www.behance.net/gallery/227592989/ERP-Inventory-Management-SaaS-for-ecommerce-business) (Taras Voloshyn and Che IT Group, Behance). No images or assets from that project are included.
-- Bundled libraries: [Chart.js](https://www.chartjs.org/) (MIT), [Inter](https://rsms.me/inter/) font (SIL OFL 1.1), [Lucide](https://lucide.dev/) icons (ISC). See `app/public/assets/vendor/THIRD-PARTY-LICENSES.md`.
+- Fonts: the Apple system font (SF Pro) on Apple devices. Bundled for other systems and for the sign-in title: [Inter](https://rsms.me/inter/) and [Great Vibes](https://github.com/googlefonts/great-vibes) (both SIL OFL 1.1).
+- Bundled libraries: [Chart.js](https://www.chartjs.org/) (MIT), [Lucide](https://lucide.dev/) icons (ISC). See `app/public/assets/vendor/THIRD-PARTY-LICENSES.md`.

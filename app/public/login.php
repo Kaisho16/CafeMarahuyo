@@ -5,7 +5,6 @@ declare(strict_types=1);
 require __DIR__ . '/../src/bootstrap.php';
 
 use App\Auth;
-use App\Config;
 use App\Csrf;
 use App\DbException;
 use App\Http;
@@ -52,5 +51,4 @@ echo View::render('login', [
     'notice' => $notice,
     'username' => $username,
     'next' => $next,
-    'showDemoAccounts' => filter_var(Config::env('APP_DEMO_HINTS', 'false'), FILTER_VALIDATE_BOOL),
 ]);

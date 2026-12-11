@@ -653,7 +653,9 @@
   /* ── Chart.js defaults ───────────────────────────────────────────── */
   if (window.Chart) {
     const C = window.Chart;
-    C.defaults.font.family = "Inter, -apple-system, 'Segoe UI', sans-serif";
+    // Same font stack as the page (Apple system font, then Inter).
+    C.defaults.font.family = getComputedStyle(document.documentElement).getPropertyValue('--font').trim()
+      || "-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Inter, 'Segoe UI', sans-serif";
     C.defaults.font.size = 12;
     C.defaults.color = '#71717a';
     C.defaults.borderColor = '#efeff1';

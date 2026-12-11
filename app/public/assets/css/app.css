@@ -2,13 +2,16 @@
    Cafe Marahuyo Inventory — design system
    Visual direction: neutral SaaS dashboard (light gray canvas, white
    cards, black primary actions, dot status pills, segmented filters).
-   Font: Inter (self-hosted, OFL). Icons: Lucide sprite (ISC).
+   Font: the Apple system font (SF Pro) on Apple devices; self-hosted Inter
+   (OFL), which looks very close, on Windows and Linux. Great Vibes (OFL) for
+   the script initials of the brand title. Icons: Lucide sprite (ISC).
    ===================================================================== */
 
 @font-face { font-family: "Inter"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/inter-latin-400-normal.woff2") format("woff2"); }
 @font-face { font-family: "Inter"; font-style: normal; font-weight: 500; font-display: swap; src: url("../fonts/inter-latin-500-normal.woff2") format("woff2"); }
 @font-face { font-family: "Inter"; font-style: normal; font-weight: 600; font-display: swap; src: url("../fonts/inter-latin-600-normal.woff2") format("woff2"); }
 @font-face { font-family: "Inter"; font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/inter-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Great Vibes"; font-style: normal; font-weight: 400; font-display: block; src: url("../fonts/great-vibes-latin-400-normal.woff2") format("woff2"); }
 
 :root {
   --bg: #f4f4f5;
@@ -42,7 +45,8 @@
   --ring: 0 0 0 3px rgba(24, 24, 27, 0.12);
 
   --rail: 76px;
-  --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", "Inter", "Segoe UI", Roboto, Arial, sans-serif;
+  --font-script: "Great Vibes", "Snell Roundhand", "Apple Chancery", "Segoe Script", cursive;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -55,7 +59,6 @@ body {
   color: var(--text);
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
-  font-feature-settings: "cv11", "ss01";
 }
 h1, h2, h3, h4, p { margin: 0; }
 a { color: inherit; text-decoration: none; }
@@ -496,31 +499,42 @@ dialog.modal[open] { animation: pop 0.16s ease-out; }
 .notice .icon { margin-top: 1px; }
 
 /* ── Sign-in page ────────────────────────────────────────────────── */
-.auth { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); background: var(--surface); }
-.auth-aside { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; gap: 32px; padding: 40px 48px; background: #111113; color: #fff; }
-.auth-aside::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px); background-size: 56px 56px; mask-image: radial-gradient(ellipse at 30% 30%, #000 30%, transparent 75%); }
-.auth-aside > * { position: relative; }
-.auth-brand { display: flex; align-items: center; gap: 12px; font-weight: 600; }
-.auth-brand .rail-logo { margin: 0; background: #fff; color: var(--primary); }
-.auth-logo-card { width: min(360px, 100%); padding: 10px; border-radius: 22px; background: #fff; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45); }
-.auth-logo-card img { border-radius: 14px; }
-.auth-aside h2 { font-size: 32px; line-height: 1.15; font-weight: 600; letter-spacing: -0.03em; max-width: 460px; }
-.auth-points { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 12px; color: #d4d4d8; font-size: 14px; }
-.auth-points li { display: flex; gap: 10px; align-items: center; }
-.auth-points .icon { color: #a7f3d0; }
-.auth-main { display: grid; place-items: center; padding: 40px 24px; }
-.auth-card { width: min(380px, 100%); }
-.auth-card h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.025em; }
-.auth-card .lead { margin: 6px 0 26px; color: var(--text-3); }
+.auth {
+  min-height: 100vh; min-height: 100dvh;
+  display: grid; place-items: center;
+  padding: 40px 20px;
+  background: radial-gradient(900px 480px at 50% -10%, rgba(138, 90, 53, 0.10), transparent 70%), var(--bg);
+}
+.auth-card {
+  width: min(400px, 100%);
+  padding: 40px 36px 30px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04), 0 16px 40px rgba(24, 24, 27, 0.08);
+}
+.auth-head { text-align: center; padding-top: 8px; margin-bottom: 30px; }
+.brand-title { font-size: clamp(27px, 8.4vw, 34px); line-height: 1.2; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; }
+.brand-initial {
+  font-family: var(--font-script); font-weight: 400; font-size: 1.75em; letter-spacing: 0;
+  line-height: 0; color: var(--brand); margin-right: -0.035em; position: relative; top: 0.04em;
+}
+.brand-sub { margin-top: 12px; font-size: 13px; color: var(--text-3); }
+.auth-heading { font-size: 19px; font-weight: 600; letter-spacing: -0.01em; }
+.auth-lead { margin: 4px 0 20px; font-size: 13.5px; color: var(--text-3); }
+.auth .notice { margin-bottom: 16px; }
 .auth-card form { display: grid; gap: 16px; }
+.auth .input { height: 42px; font-size: 15px; }
+.auth-submit { height: 44px; margin-top: 4px; font-size: 15px; }
+.auth-help { margin-top: 20px; text-align: center; font-size: 12.5px; color: var(--text-3); }
 .password-wrap { position: relative; display: flex; }
 .password-wrap .input { padding-right: 44px; }
-.password-toggle { position: absolute; right: 4px; top: 3px; width: 32px; height: 32px; display: grid; place-items: center; border: 0; background: transparent; color: var(--text-3); border-radius: 7px; }
+.password-toggle { position: absolute; right: 5px; top: 5px; width: 32px; height: 32px; display: grid; place-items: center; border: 0; background: transparent; color: var(--text-3); border-radius: 7px; }
 .password-toggle:hover { background: var(--surface-3); color: var(--text); }
-.demo-logins { margin-top: 24px; padding: 14px 16px; border: 1px dashed var(--border-strong); border-radius: var(--radius); font-size: 12.5px; color: var(--text-2); }
-.demo-logins strong { display: block; margin-bottom: 6px; color: var(--text); font-size: 12.5px; }
-.demo-logins code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; background: var(--surface-3); padding: 1px 5px; border-radius: 4px; }
-.demo-logins button { border: 0; background: none; padding: 0; color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+@media (max-width: 480px) {
+  .auth { padding: 24px 14px; }
+  .auth-card { padding: 32px 22px 24px; }
+}
 
 /* ── Animations ──────────────────────────────────────────────────── */
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -537,8 +551,6 @@ dialog.modal[open] { animation: pop 0.16s ease-out; }
 @media (max-width: 1024px) {
   .grid-main, .grid-side, .grid-2 { grid-template-columns: minmax(0, 1fr); }
   .kpis.kpis-4 { --kpi-cols: 2; }
-  .auth { grid-template-columns: 1fr; }
-  .auth-aside { display: none; }
 }
 @media (max-width: 760px) {
   .app { padding-left: 0; }
