@@ -112,6 +112,7 @@ database/
   05_seed_demo.sql   demo data, created by calling the stored procedures
 docker/              PHP image, Apache and PHP settings, database setup script
 docs/                full project documentation, diagrams and screenshots
+mermaid-diagrams/    one page with all four diagrams and their Mermaid Live Editor links
 ```
 
 Request flow: the browser loads a PHP page (server-side session and role check), then the page's JavaScript calls `app/public/api/*.php`. Each endpoint validates the input, checks the role and CSRF token, and runs one stored procedure through `App\Database::call()`.
@@ -180,11 +181,11 @@ The complete write-up for the final submission is in `docs/`:
 
 ### Editing a diagram
 
-The diagrams are Mermaid code, made with the [Mermaid Live Editor](https://mermaid.live) (Mermaid 12.4.1):
+The diagrams are Mermaid code, made with the [Mermaid Live Editor](https://mermaid.live) (Mermaid 12.4.1). All four are on one page, each with its link, a preview and the code: [`mermaid-diagrams/`](mermaid-diagrams/).
 
-1. Open `docs/system-design.md` on GitHub and click **Open in Mermaid Live Editor** under the diagram. Or go to https://mermaid.live and choose **Actions → Open MMD file** to load the `.mmd` file.
+1. Open [`mermaid-diagrams/`](mermaid-diagrams/) (or `docs/system-design.md`) on GitHub and click **Open in Mermaid Live Editor** next to the diagram. Or go to https://mermaid.live and choose **Actions → Open MMD file** to load the `.mmd` file.
 2. Edit the code. The picture updates as you type.
-3. Save the code back into the `.mmd` file and into the matching block in `system-design.md`.
+3. Save the new code in the `.mmd` file and in the matching blocks in `docs/system-design.md` and `mermaid-diagrams/README.md`. The **Open in Mermaid Live Editor** links still open the old version; in mermaid.live, **Share → Copy** gives a link to the new one.
 4. To update a figure, choose **Actions → PNG** in the editor and replace the PNG in `docs/diagrams/`. To put it in the Word file, right-click the figure → **Change Picture**.
 
 The settings between the `---` lines at the top of each file (theme, layout, fonts) make mermaid.live draw the same picture as the figures in the documentation. The use case diagram uses `usecase-beta`, which needs Mermaid 12 or later.
