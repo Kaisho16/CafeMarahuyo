@@ -1,0 +1,66 @@
+---
+config:
+  theme: neutral
+  look: classic
+  layout: elk
+  fontFamily: Arial, Helvetica, sans-serif
+  flowchart:
+    wrappingWidth: 200
+---
+flowchart TB
+    %% Figure 8.2 - Level 0 data flow diagram of the Cafe Marahuyo Inventory System
+    %% External entities are rectangles, processes are circles and
+    %% data stores are cylinders. Staff and Inventory manager appear twice
+    %% so that the arrows do not loop back up.
+    accTitle: Level 0 data flow diagram of the Cafe Marahuyo Inventory System
+    admin["Administrator"]
+    manager["Inventory manager"]
+    staff["Staff"]
+    supplier["Supplier"]
+
+    p1(("1.0<br/>Sign in and<br/>manage users"))
+    p2(("2.0<br/>Maintain items,<br/>categories,<br/>suppliers"))
+    p4(("4.0<br/>Record<br/>stock out"))
+    p3(("3.0<br/>Record<br/>stock in"))
+
+    d1[("D1 Users")]
+    d2[("D2 Categories")]
+    d3[("D3 Suppliers")]
+    d4[("D4 Items")]
+    d5[("D5 Stock batches")]
+    d6[("D6 Stock movements")]
+
+    p5(("5.0<br/>Monitor dashboard<br/>and alerts"))
+    p6(("6.0<br/>Generate<br/>reports"))
+
+    manager2["Inventory manager"]
+    staff2["Staff"]
+
+    admin -- "sign-in details,<br/>user accounts, roles,<br/>password resets" --> p1
+    manager -- "sign-in details" --> p1
+    staff -- "sign-in details" --> p1
+    manager -- "item, category and<br/>supplier details" --> p2
+    staff -- "quantity and reason" --> p4
+    staff -- "stock-in entry" --> p3
+    supplier -- "delivery receipt" --> p3
+
+    p1 <-- "account and lockout status" --> d1
+    p2 -- "categories" --> d2
+    p2 -- "suppliers" --> d3
+    p2 -- "item details" --> d4
+    p4 -- "new quantity on hand" --> d4
+    p4 <-- "batches, first expired<br/>first out" --> d5
+    p4 -- "stock-out record" --> d6
+    p3 -- "new quantity on hand" --> d4
+    p3 -- "new batch" --> d5
+    p3 -- "stock-in record" --> d6
+
+    d4 -- "stock and reorder levels" --> p5
+    d5 -- "expiry dates" --> p5
+    d6 -- "usage, deliveries, waste" --> p5
+    d4 -- "inventory snapshot" --> p6
+    d6 -- "movement history" --> p6
+
+    p5 -- "KPIs, charts,<br/>reorder and expiry alerts" --> manager2
+    p5 -- "reorder and expiry alerts" --> staff2
+    p6 -- "CSV reports" --> manager2

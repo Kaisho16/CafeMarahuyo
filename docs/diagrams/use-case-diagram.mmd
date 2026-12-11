@@ -1,0 +1,69 @@
+---
+config:
+  theme: neutral
+  look: classic
+  layout: elk
+  fontFamily: Arial, Helvetica, sans-serif
+  themeCSS: >-
+    .edgeLabel, .relationship-label { font-size: 14px; }
+    .system-boundary-title { font-size: 18px; }
+  themeVariables:
+    actorBkg: "#ffffff"
+    actorBorder: "#333333"
+  usecase:
+    wrappingWidth: 220
+    actorFontSize: 18
+    usecaseFontSize: 18
+    actorFontFamily: Arial, Helvetica, sans-serif
+    usecaseFontFamily: Arial, Helvetica, sans-serif
+---
+usecase-beta
+%% Figure 9.1 - Use case diagram of the Cafe Marahuyo Inventory System
+%% A line joins an actor to a use case it can perform.
+%% A hollow triangle is generalization: the inventory manager can do
+%% everything staff can do, and the administrator can do everything the
+%% inventory manager can do.
+%% A dashed «include» arrow points to a step that always runs as part of
+%% the use case.
+accTitle: Use case diagram of the Cafe Marahuyo Inventory System
+direction LR
+actor Staff
+actor Manager("Inventory manager")
+actor Admin("Administrator")
+systemBoundary system["Cafe Marahuyo Inventory System"]
+  SignIn("Sign in / sign out")
+  ChangePassword("Change own password")
+  ViewDashboard("View dashboard and alerts")
+  SearchInventory("Search and filter inventory")
+  ViewItem("View item details, batches and history")
+  ViewMovements("View stock movement log")
+  ExportCsv("Export CSV reports")
+  StockIn("Record stock in")
+  StockOut("Record stock out")
+  UpdateStock("Update stock on hand and audit log")
+  PickBatches("Pick batches, first expired first out")
+  ManageItems("Add, edit and archive items")
+  ManageCategories("Manage categories")
+  ManageSuppliers("Manage suppliers")
+  ManageUsers("Manage user accounts")
+  ResetPasswords("Reset user passwords")
+end
+Staff -- SignIn
+Staff -- ChangePassword
+Staff -- ViewDashboard
+Staff -- SearchInventory
+Staff -- ViewItem
+Staff -- ViewMovements
+Staff -- ExportCsv
+Staff -- StockIn
+Staff -- StockOut
+Manager -- ManageItems
+Manager -- ManageCategories
+Manager -- ManageSuppliers
+Admin -- ManageUsers
+Admin -- ResetPasswords
+Manager --|> Staff
+Admin --|> Manager
+StockIn ..> : include UpdateStock
+StockOut ..> : include UpdateStock
+StockOut ..> : include PickBatches

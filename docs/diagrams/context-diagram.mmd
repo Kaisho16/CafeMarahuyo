@@ -1,0 +1,27 @@
+---
+config:
+  theme: neutral
+  look: classic
+  layout: elk
+  fontFamily: Arial, Helvetica, sans-serif
+  flowchart:
+    wrappingWidth: 200
+---
+flowchart LR
+    %% Figure 8.1 - Context diagram of the Cafe Marahuyo Inventory System
+    %% The circle is the whole system (process 0). The rectangles are the people and
+    %% organisations outside the system. Each arrow is a data flow.
+    accTitle: Context diagram of the Cafe Marahuyo Inventory System
+    staff["Staff"]
+    supplier["Supplier"]
+    sys(("0<br/>Cafe Marahuyo<br/>Inventory System"))
+    manager["Inventory manager"]
+    admin["Administrator"]
+
+    staff -- "sign-in details,<br/>stock-in and<br/>stock-out entries" --> sys
+    sys -- "stock levels,<br/>item details, alerts" --> staff
+    supplier -- "delivery receipt:<br/>items, quantity, cost, expiry" --> sys
+    sys -- "dashboard, reorder and<br/>expiry alerts, CSV reports" --> manager
+    manager -- "item, category and<br/>supplier details,<br/>stock entries" --> sys
+    sys -- "user list, sign-in<br/>status, audit trail" --> admin
+    admin -- "user accounts, roles,<br/>password resets" --> sys

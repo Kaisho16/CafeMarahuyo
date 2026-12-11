@@ -114,16 +114,6 @@ docker/              PHP image, Apache and PHP settings, database setup script
 docs/                full project documentation, diagrams and screenshots
 ```
 
-## Project documentation
-
-The complete write-up for the final submission is in `docs/`:
-
-- **`Cafe-Marahuyo-Inventory-System-Documentation.docx`** — the full document covering all 13 required sections (project title, background, problem statement, objectives, scope, stakeholders, system requirements, data flow diagrams, use case diagram, ERD with data dictionary, UI design, conclusion, references) plus appendices on how to run the system and the stored procedures. Open it in Microsoft Word or Google Docs and fill in the parts highlighted in yellow (group members, course, instructor, school and date).
-- **`Cafe-Marahuyo-Inventory-System-Documentation.pdf`** — the same document as a PDF for quick viewing.
-- `system-design.md` — the technical sections (7–11) in Markdown, with the diagrams drawn by GitHub.
-- `diagrams/` — the context diagram, Level 0 DFD, use case diagram and ERD as PNGs.
-- `screenshots/` — screenshots of every page of the running system.
-
 Request flow: the browser loads a PHP page (server-side session and role check), then the page's JavaScript calls `app/public/api/*.php`. Each endpoint validates the input, checks the role and CSRF token, and runs one stored procedure through `App\Database::call()`.
 
 ### Database
@@ -177,6 +167,27 @@ Permissions are checked on the server for every page and API call; hiding button
 - Every change request needs a CSRF token. Pages send a Content-Security-Policy and other protective headers.
 - All output is escaped; CSV exports neutralise spreadsheet formulas.
 - Secrets live in `.env`, which is not committed. SQL Server's port is only reachable from the Mac itself.
+
+## Project documentation
+
+The complete write-up for the final submission is in `docs/`:
+
+- **`Cafe-Marahuyo-Inventory-System-Documentation.docx`** — the full document covering all 13 required sections (project title, background, problem statement, objectives, scope, stakeholders, system requirements, data flow diagrams, use case diagram, ERD with data dictionary, UI design, conclusion, references) plus appendices on how to run the system, the stored procedures and the Mermaid code of every diagram. Open it in Microsoft Word or Google Docs and fill in the parts highlighted in yellow (group members, course, instructor, school and date).
+- **`Cafe-Marahuyo-Inventory-System-Documentation.pdf`** — the same document as a PDF for quick viewing.
+- `system-design.md` — the technical sections (7–11) in Markdown, with the diagrams drawn by GitHub and an **Open in Mermaid Live Editor** link under each one.
+- `diagrams/` — the context diagram, Level 0 DFD, use case diagram and ERD. Each diagram has a Mermaid file (`.mmd`) and the PNG figure exported from it for the Word and PDF files.
+- `screenshots/` — screenshots of every page of the running system.
+
+### Editing a diagram
+
+The diagrams are Mermaid code, made with the [Mermaid Live Editor](https://mermaid.live) (Mermaid 12.4.1):
+
+1. Open `docs/system-design.md` on GitHub and click **Open in Mermaid Live Editor** under the diagram. Or go to https://mermaid.live and choose **Actions → Open MMD file** to load the `.mmd` file.
+2. Edit the code. The picture updates as you type.
+3. Save the code back into the `.mmd` file and into the matching block in `system-design.md`.
+4. To update a figure, choose **Actions → PNG** in the editor and replace the PNG in `docs/diagrams/`. To put it in the Word file, right-click the figure → **Change Picture**.
+
+The settings between the `---` lines at the top of each file (theme, layout, fonts) make mermaid.live draw the same picture as the figures in the documentation. The use case diagram uses `usecase-beta`, which needs Mermaid 12 or later.
 
 ## Troubleshooting
 

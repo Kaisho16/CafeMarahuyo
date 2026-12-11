@@ -1,0 +1,102 @@
+---
+config:
+  theme: neutral
+  look: classic
+  layout: elk
+  fontFamily: Arial, Helvetica, sans-serif
+---
+erDiagram
+    %% Figure 10.1 - Entity-relationship diagram (crow's foot notation)
+    accTitle: Entity-relationship diagram of the Cafe Marahuyo Inventory System
+    direction LR
+    Users ||--o{ StockMovements : "records"
+    Users |o--o{ Items : "creates / last updates"
+    Categories ||--o{ Items : "groups"
+    Suppliers |o--o{ Items : "main supplier of"
+    Suppliers |o--o{ StockBatches : "delivers"
+    Items ||--o{ StockBatches : "is stocked in"
+    Items ||--o{ StockMovements : "moves in"
+    StockBatches |o--o{ StockMovements : "is linked to"
+    StockMovements ||--o{ StockMovementBatches : "consumes"
+    StockBatches ||--o{ StockMovementBatches : "is consumed by"
+
+    Users {
+        int UserId PK
+        nvarchar Username UK
+        nvarchar FullName
+        varchar Role "admin, manager, staff"
+        varchar PasswordHash "bcrypt"
+        bit IsActive
+        int FailedLoginCount
+        datetime2 LockoutUntil
+        datetime2 LastLoginAt
+        datetime2 CreatedAt
+    }
+    Categories {
+        int CategoryId PK
+        nvarchar Name UK
+        nvarchar Description
+        char Color "hex colour for charts"
+        datetime2 CreatedAt
+    }
+    Suppliers {
+        int SupplierId PK
+        nvarchar Name UK
+        nvarchar ContactPerson
+        nvarchar Phone
+        nvarchar Email
+        nvarchar Address
+        bit IsActive
+        datetime2 CreatedAt
+    }
+    Items {
+        int ItemId PK
+        varchar Sku UK
+        nvarchar Name UK
+        int CategoryId FK
+        int SupplierId FK "nullable"
+        nvarchar Unit
+        decimal UnitCost "latest cost"
+        int ReorderLevel
+        int QuantityOnHand "sum of batch remaining"
+        nvarchar Description
+        bit IsArchived
+        datetime2 CreatedAt
+        int CreatedBy FK
+        datetime2 UpdatedAt
+        int UpdatedBy FK
+    }
+    StockBatches {
+        int BatchId PK
+        int ItemId FK
+        int SupplierId FK "nullable"
+        nvarchar ReferenceNo
+        int QuantityReceived
+        int QuantityRemaining
+        decimal UnitCost
+        date ExpirationDate "nullable"
+        datetime2 ReceivedAt
+    }
+    StockMovements {
+        bigint MovementId PK
+        int ItemId FK
+        int BatchId FK "nullable"
+        varchar MovementType "IN or OUT"
+        nvarchar Reason
+        int Quantity
+        decimal UnitCost
+        decimal TotalCost
+        int QuantityBefore
+        int QuantityAfter
+        nvarchar ReferenceNo
+        nvarchar Notes
+        datetime2 MovementDate
+        int UserId FK
+        datetime2 CreatedAt
+    }
+    StockMovementBatches {
+        bigint MovementId PK, FK
+        int BatchId PK, FK
+        int Quantity
+        decimal UnitCost
+    }
